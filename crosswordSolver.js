@@ -40,22 +40,22 @@ function parseGrid(puzzle) {
   return grid;
 }
 
-// etape 2 : verifier la validité du puzzle
+// Étape 2 : Verifier la validité du puzzle
 function validateGrid(grid) {
-  const rows = grid.length; // nombre de lignes
-  const cols = grid[0].length; //nombres de colonnes
+  const rows = grid.length; // Nombre de lignes
+  const cols = grid[0].length; // Nombres de colonnes
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const cell = grid[r][c]; // recupère la cellule à la position (r,c)
+      const cell = grid[r][c]; // Recupère la cellule à la position (r,c)
 
-      // Si c'est un point, on s'en fout
+      // Si c'est un point, on l'ignore
       if (cell === ".") continue;
 
-      const expected = Number(cell); // combien de mots doivent commencer ici
+      const expected = Number(cell); // Combien de mots doivent commencer ici
       let count = 0;
 
-      // Mot horizontal ?
+      // Mot horizontal
       // On commence ici si on est au bord ou si à gauche c'est un point
       // ET si à droite ce n'est PAS un point
       if (
@@ -90,7 +90,7 @@ function validateWords(words) {
   // Combine l'array de mots en une seule string pour compter et vérifier les lettres
   const allWords = words.join("");
 
-  // ----------- Vérifie que les mots ne contiennent que des lettres
+  // Vérifie que les mots ne contiennent que des lettres
   const letters = /^[a-z\-]+$/i;
 
   if (!letters.test(allWords)) {
@@ -101,7 +101,7 @@ function validateWords(words) {
   }
 }
 
-// etape 3 : identifier les positions des mots
+// Étape 3 : Identifier les positions des mots
 function positionWords(grid) {
   const positions = []; // tableau pour stocker les positions des mots
   const rows = grid.length; // nombre de lignes
@@ -224,7 +224,7 @@ function backTracking(
   index = 0,
   used = new Set()
 ) {
-  // Cas de base : tous les mots ont été placés
+  // Cas de base : tous les mots ont été placés. On ajoute la grille résolue à l'array solutions
   if (index === positions.length) {
     solutions.push(grid.map((row) => [...row]));
   }
@@ -261,7 +261,7 @@ function crosswordSolver(puzzle, words) {
     validateWords(words);
     const positions = positionWords(grid);
 
-    // Vérifier que le nombre de positions correspond au nombre de mots
+    // Vérifie que le nombre de positions correspond au nombre de mots
     if (positions.length !== words.length) {
       console.log(
         "Error : invalid format. The number of letter isn't equal to available slots."
@@ -270,9 +270,11 @@ function crosswordSolver(puzzle, words) {
     }
 
     // Résoudre avec backtracking
+    // La fonction backtracking envoie les solutions complètes qu'elle trouve dans un array solutions
     let solutions = Array();
     backTracking(grid, positions, words, solutions);
 
+    // Si elle n'a trouvé aucune solution ou si elle en a trouvé plus d'une, renvoie une erreur
     if (solutions.length === 0) {
       console.log("Error : No solution found");
       throw new Error("Error");
@@ -281,6 +283,7 @@ function crosswordSolver(puzzle, words) {
       throw new Error("Error");
     }
 
+    // Sinon, récupère la solution pour la print
     let finalGrid = solutions[0];
 
     // Convertir la grille remplie en string
