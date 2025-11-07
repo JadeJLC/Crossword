@@ -10,6 +10,9 @@ function parseGrid(puzzle) {
   const width = lines[0].length;
   for (let line of lines) {
     if (line.length !== width) {
+      console.log(
+        "Error : invalid format. All lines must be of the same length."
+      );
       throw new Error("Error");
     }
   }
@@ -25,6 +28,10 @@ function parseGrid(puzzle) {
     for (let c = 0; c < grid[r].length; c++) {
       const char = grid[r][c];
       if (!/[0-2.]/.test(char)) {
+        console.log(
+          "Error : invalid format. Puzzle contains invalid characters : ",
+          char
+        );
         throw new Error("Error"); // Seulement 0, 1, 2 ou . sont valides
       }
     }
@@ -69,7 +76,12 @@ function validateGrid(grid) {
       }
 
       // Si le chiffre ne correspond pas → erreur
-      if (count !== expected) throw new Error("Error");
+      if (count !== expected) {
+        console.log(
+          "Error : invalid format. Incorrect number inside the grid."
+        );
+        throw new Error("Error");
+      }
     }
   }
 }
@@ -82,6 +94,9 @@ function validateWords(words) {
   const letters = /^[a-z\-]+$/i;
 
   if (!letters.test(allWords)) {
+    console.log(
+      "Error : invalid format. At least one word contains a non-letter."
+    );
     throw new Error("Error");
   }
 }
@@ -201,10 +216,17 @@ function removeWord(grid, placed) {
 }
 
 // Fonction de backtracking pour résoudre le puzzle
-function backTracking(grid, positions, words, index = 0, used = new Set()) {
+function backTracking(
+  grid,
+  positions,
+  words,
+  solutions,
+  index = 0,
+  used = new Set()
+) {
   // Cas de base : tous les mots ont été placés
   if (index === positions.length) {
-    return true;
+    solutions.push(grid.map((row) => [...row]));
   }
 
   const position = positions[index];
@@ -222,17 +244,13 @@ function backTracking(grid, positions, words, index = 0, used = new Set()) {
       used.add(i);
 
       // Continuer avec le prochain emplacement
-      if (backTracking(grid, positions, words, index + 1, used)) {
-        return true;
-      }
+      backTracking(grid, positions, words, solutions, index + 1, used);
 
       // Backtrack : retirer le mot
       removeWord(grid, placed);
       used.delete(i);
     }
   }
-
-  return false;
 }
 
 // fonction principale
@@ -245,16 +263,28 @@ function crosswordSolver(puzzle, words) {
 
     // Vérifier que le nombre de positions correspond au nombre de mots
     if (positions.length !== words.length) {
+      console.log(
+        "Error : invalid format. The number of letter isn't equal to available slots."
+      );
       throw new Error("Error");
     }
 
     // Résoudre avec backtracking
-    if (!backTracking(grid, positions, words)) {
+    let solutions = Array();
+    backTracking(grid, positions, words, solutions);
+
+    if (solutions.length === 0) {
+      console.log("Error : No solution found");
+      throw new Error("Error");
+    } else if (solutions.length > 1) {
+      console.log("Error : multiple solutions found.");
       throw new Error("Error");
     }
 
+    let finalGrid = solutions[0];
+
     // Convertir la grille remplie en string
-    return grid.map((row) => row.join("")).join("\n");
+    return finalGrid.map((row) => row.join("")).join("\n");
   } catch (e) {
     return "Error";
   }
