@@ -1,30 +1,36 @@
-// etape 1 : puzzle = string -> array 2D
-function parsePuzzle(puzzle) {
-    // On découpe le puzzle en lignes
-    const rows = puzzle.trim().split("\n");// trim pour enlever les espaces avant et après, split pour séparer les lignes
+// ============ PARSER ============
+// Objectif : Transformer la string du puzzle en tableau 2D exploitable
+
+function parseGrid(puzzle) {
+    // Étape 1 : Découper la string en lignes
+    const lines = puzzle.trim().split('\n');
+    // Exemple : "2001\n0..0\n1000\n0..0" → ['2001', '0..0', '1000', '0..0']
 
     // Vérifier que toutes les lignes ont la même longueur
-    const width = rows[0].length;// longueur de la première ligne
-    for (let row of rows) { //parcourir chaque ligne
-        if (row.length !== width) { // verifie si la longueur de la ligne est différente de la première
-            throw new Error("Error 10"); // sinon on renvoie une erreur
+    const width = lines[0].length;
+    for (let line of lines) {
+        if (line.length !== width) {
+            throw new Error("Error");
         }
     }
 
-    // Convertir chaque ligne en tableau de caractères
-    const grid = rows.map(row => row.split(""));//transforme chaque ligne en tableau de caractères
+    // Étape 2 : Transformer chaque ligne en tableau de caractères
+    const grid = lines.map(line => line.split(''));
+    // Exemple : '2001' → ['2', '0', '0', '1']
 
     // Vérifier que chaque caractère est valide
+    // Dans un puzzle 2D : maximum 2 mots peuvent commencer à la même position
+    // 0 = aucun mot commence, 1 = un mot commence, 2 = deux mots commencent
     for (let r = 0; r < grid.length; r++) {
         for (let c = 0; c < grid[r].length; c++) {
-            const char = grid[r][c];//recupère le caractère à la position (r,c)
-            if (!(/[0-4.]/.test(char))) { // teste si le caractère n'est pas un chiffre entre 0 et 4 ou un point
-                throw new Error("Error 22"); // caractère interdit
+            const char = grid[r][c];
+            if (!(/[0-2.]/.test(char))) {
+                throw new Error("Error"); // Seulement 0, 1, 2 ou . sont valides
             }
         }
     }
 
-    return grid;// retourne la grille 2D prette à être utilisée
+    return grid;
 }
 
 
@@ -132,7 +138,7 @@ function fillGrid(grid, matchedWords) {// prend la grille et les mots associés 
 
 // fonction principale
 function crosswordPuzzle(puzzle, words) {
-    const grid = parsePuzzle(puzzle);         // étape 1
+    const grid = parseGrid(puzzle);            // étape 1
     validateGrid(grid);                        // étape 2
     const positions = positionWords(grid);     // étape 3
     const matchedWords = matchWords(positions, words); // étape 4
