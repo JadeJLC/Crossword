@@ -8,6 +8,7 @@ function runTest(testName, puzzle, words, expected) {
   const result = crosswordSolver(puzzle, words);
 
   if (result === expected) {
+    console.log(result);
     console.log("✅ Réussi");
   } else {
     console.log("❌ Raté");
