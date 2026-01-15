@@ -85,7 +85,7 @@ console.log(solution);
 /*
 Sortie pour cet exemple :
 casa
-i.l.
+i..l
 anta
 o..n
 */
