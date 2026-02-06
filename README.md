@@ -1,92 +1,164 @@
-# 🧩 Crossword Solver
+# Crossword Solver
 
-Ce projet implémente une fonction JavaScript (`crosswordSolver`) capable de résoudre des grilles de mots croisés vides à partir d'un ensemble de mots.
+<div align="center">
 
-La fonction et toutes ses dépendances se trouvent dans le fichier `crosswordSolver.js`.
-Le projet comprend aussi un fichier test `crossword_test.js`.
+**Algorithme de résolution automatique de grilles de mots croisés en JavaScript.**
 
-## Instructions de départ
+</div>
 
-L'objectif principal est de créer la fonction `crosswordSolver(puzzle, words)` qui prend deux arguments :
+## Aperçu
 
-1.  Un **puzzle vide** : une chaîne de caractères représentant la grille, où :
-    - Chaque caractère est soit un chiffre (`0`, `1`, `2`), un point (`.`), soit un saut de ligne (`\n`).
-    - Un chiffre (`0`, `1`, `2`) indique le nombre de mots (aucun, un ou deux) commençant à cette position.
-    - Un point (`.`) représente une case qui ne doit pas être remplie (case noire).
-2.  Une **liste de mots** : un tableau de chaînes de caractères à placer dans le puzzle.
+Crossword Solver est un programme JavaScript qui résout automatiquement des grilles de mots croisés vides à partir d'une liste de mots fournie. L'algorithme utilise le backtracking pour explorer toutes les combinaisons possibles et garantir une solution unique.
+C'est un projet d'études en groupe développé dans le cadre de la formation à Zone01, servant d'introduction à JavaScript et à l'algorithmique de résolution de contraintes.
 
-La fonction doit :
+## Fonctionnalités
 
-- **Imprimer** sur la console une chaîne de caractères représentant le puzzle rempli avec les mots
-- ou
-- **Imprimer** `'Error'` si le puzzle ou la liste de mots ne garantit pas une solution unique ou si le format est invalide.
+- **Parsing de grille** : Conversion d'une chaîne de caractères en grille de mots croisés.
+- **Validation des données** : Vérification de la cohérence entre la grille et les mots fournis.
+- **Résolution par backtracking** : Algorithme récursif pour trouver la solution unique.
+- **Détection d'unicité** : S'assure qu'il existe une et une seule solution au puzzle.
+- **Gestion d'erreurs** : Détecte et signale les puzzles invalides ou sans solution unique.
 
-## Structure et Fonctionnement du Code
+## Technologies utilisées
 
-Le code utilise une approche structurée avec une vérification des données entrées et un algorithme de backtracking pour trouver la solution.
+**Language:**
 
-### 1. Pré-traitement
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/fr/docs/Web/JavaScript)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Plusieurs fonctions assurent la validité et la préparation du puzzle :
-
-- `parseGrid(puzzle)` : Transforme la chaîne du puzzle en tableau 2D (matrice).
-- `validateGrid(grid)` : Vérifie que les chiffres de départ (`0`, `1`, `2`) correspondent aux emplacements réels des mots.
-- `validateWords(words)` : S'assure que les mots ne contiennent que des lettres.
-- `positionWords(grid)` : Identifie tous les emplacements de mots nécessaires (coordonnées, direction, longueur).
-
-### 2. Résolution
-
-La résolution est gérée par une fonction récursive :
-
-- `backTracking(grid, positions, words, solutions, ...)` :
-  - Elle explore toutes les combinaisons possibles en essayant de placer chaque mot non utilisé dans l'emplacement actuel.
-  - Si un mot est placé, elle passe à l'emplacement suivant.
-  - Si une branche ne mène à rien, elle retire le mot (`removeWord`) et remonte pour essayer une autre option.
-
-Fonctions auxiliaires pour le backtracking :
-
-- `canPlaceWord(...)` : Vérifie la compatibilité du mot avec l'emplacement (longueur et lettres croisées).
-- `placeWord(...)` / `removeWord(...)` : Fonctions pour placer et retirer un mot de la grille temporaire.
-
-### 3. Gestion des Erreurs
-
-La fonction principale s'assure que la solution est valide et unique :
-
-- Elle vérifie que le nombre de mots à placer correspond au nombre d'emplacements (`positions.length !== words.length`).
-- Elle vérifie le nombre de solutions trouvées par `backTracking` :
-  - `0` solution trouvée : Invalide.
-  - `> 1` solution trouvée (non unique) : Invalide.
-  - `1` seule solution trouvée : la solution est convertie en string finale.
-
-## Comment L'utiliser
+## Utilisation
 
 ### Prérequis
 
-- Fichier `crosswordSolver.js`.
-- Node.js (ou un environnement JavaScript capable d'exécuter des modules).
-- Le fichier test actuellement présent dans le dossier vérifie toutes les questions de l'audit + des questions bonus.
+Node.js doit être installé sur votre ordinateur.
 
-### Exemple d'exécution
+- **Node.js**: Version 14 ou plus. Téléchargement : [nodejs.org](https://nodejs.org/).
 
-Vous devez importer et appeler la fonction en lui fournissant la grille (string) et la liste de mots (array).
+### Installation
 
+1.  **Cloner le repo**
+```bash
+    git clone https://github.com/JadeJLC/Crossword.git
+    cd Crossword
+```
+
+2.  **Utiliser la fonction**
+
+    Créez un fichier test ou utilisez le fichier existant `crossword_test.js` :
 ```javascript
-// Exemple d'utilisation dans un fichier test.js
-const { crosswordSolver } = require("./crosswordSolver");
+    const { crosswordSolver } = require("./crosswordSolver");
 
+    const emptyPuzzle = "2001\n0..0\n1000\n0..0";
+    const words = ["casa", "alan", "ciao", "anta"];
+
+    crosswordSolver(emptyPuzzle, words);
+```
+
+3.  **Exécuter le programme**
+```bash
+    node crossword_test.js
+```
+
+### **Format de la grille**
+
+La grille est représentée par une chaîne de caractères où :
+
+- **Chiffres (0, 1, 2)** : Indiquent le nombre de mots commençant à cette position
+  - `0` : Aucun mot ne commence ici
+  - `1` : Un mot commence ici (horizontal ou vertical)
+  - `2` : Deux mots commencent ici (horizontal et vertical)
+- **Point (.)** : Case noire qui ne doit pas être remplie
+- **Saut de ligne (\n)** : Séparation des lignes
+
+### **Exemple d'utilisation**
+```javascript
 const emptyPuzzle = "2001\n0..0\n1000\n0..0";
 const words = ["casa", "alan", "ciao", "anta"];
 
-// Le résultat est soit la grille résolue, soit "Error"
-const solution = crosswordSolver(emptyPuzzle, words);
+crosswordSolver(emptyPuzzle, words);
+```
 
-console.log(solution);
-
-/*
-Sortie pour cet exemple :
+**Sortie attendue :**
+```
 casa
 i..l
 anta
 o..n
-*/
 ```
+
+### **Gestion des erreurs**
+
+Le programme affiche `'Error'` dans les cas suivants :
+
+- Format de grille invalide
+- Nombre de mots ne correspondant pas au nombre d'emplacements
+- Chiffres de départ incohérents avec les positions réelles des mots
+- Mots contenant des caractères non-alphabétiques
+- Aucune solution trouvée
+- Multiple solutions possibles (non-unicité)
+
+## Algorithme
+
+### 1. Pré-traitement
+
+- **`parseGrid(puzzle)`** : Transforme la chaîne en tableau 2D (matrice)
+- **`validateGrid(grid)`** : Vérifie la cohérence des chiffres de départ
+- **`validateWords(words)`** : S'assure que les mots sont valides
+- **`positionWords(grid)`** : Identifie tous les emplacements de mots (coordonnées, direction, longueur)
+
+### 2. Résolution
+
+- **`backTracking(grid, positions, words, solutions, ...)`** : 
+  - Explore toutes les combinaisons possibles
+  - Place chaque mot non utilisé dans l'emplacement actuel
+  - Passe récursivement à l'emplacement suivant
+  - Retire le mot et remonte si la branche ne mène à rien
+
+### 3. Fonctions auxiliaires
+
+- **`canPlaceWord(...)`** : Vérifie la compatibilité (longueur et lettres croisées)
+- **`placeWord(...)`** : Place un mot dans la grille
+- **`removeWord(...)`** : Retire un mot de la grille
+
+## Structure du projet
+```
+project-root/
+├── crosswordSolver.js     # Fonction principale et algorithme de résolution
+├── crossword_test.js      # Fichier de tests avec cas de validation
+└── README.md              # Ce fichier
+```
+
+## Development
+
+### Tests
+
+Le projet comprend un fichier de tests complet qui valide :
+
+- Les cas d'usage standard
+- Les cas limites
+- Les scénarios d'erreur
+```bash
+node crossword_test.js
+```
+
+## Apprentissages clés
+
+Ce projet permet de développer des compétences dans :
+
+- Algorithmes de backtracking et recherche exhaustive
+- Manipulation de structures de données 2D
+- Validation et parsing de données d'entrée
+- Récursion et retour sur trace
+- Résolution de problèmes de contraintes
+- JavaScript et Node.js
+
+## Autres informations
+
+- Ce projet est un projet de groupe développé dans le cadre de ma formation à Zone01.
+- L'objectif était de s'initier à JavaScript tout en développant des compétences en algorithmique avancée.
+
+<div align="center">
+
+Par [JadeJLC](https://github.com/JadeJLC), [Clara Hiesse](https://github.com/clarahiesse), [Thibaud Masurel](https://github.com/ThMasurel)
+
+</div>
